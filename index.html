@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Lista de Alunos</title>
+  <style>
+    body {
+      font-family: Arial;
+      padding: 20px;
+    }
+
+    input, button {
+      padding: 10px;
+      font-size: 16px;
+    }
+
+    ul {
+      margin-top: 20px;
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      padding: 10px;
+    }
+
+    li:nth-child(odd) {
+      background-color: #f2f2f2;
+    }
+
+    li:nth-child(even) {
+      background-color: #ddd;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Adicionar Aluno</h2>
+
+  <input type="text" id="nome" placeholder="Nome do aluno">
+  <button onclick="enviar()">Enviar</button>
+
+  <ul id="lista"></ul>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbxT67FGwjFtlZoh0pniM9wfY6EvDyYmJbAQAPtCY66fHZC4lIepuyQUIsEGHAFxAzWY/exec";
+
+    async function enviar() {
+      const nome = document.getElementById("nome").value;
+
+      if (!nome) return;
+
+      await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({ nome }),
+      });
+
+      document.getElementById("nome").value = "";
+      carregar();
+    }
+
+    async function carregar() {
+      const res = await fetch(API_URL);
+      const data = await res.json();
+
+      const lista = document.getElementById("lista");
+      lista.innerHTML = "";
+
+      data.forEach(nome => {
+        const li = document.createElement("li");
+        li.textContent = nome;
+        lista.appendChild(li);
+      });
+    }
+
+    carregar();
+  </script>
+
+</body>
+</html>
