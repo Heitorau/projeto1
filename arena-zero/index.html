@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEON//ARENA — Campo de treino</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{--bg:#090d12;--panel:#101820;--line:#22303a;--muted:#8796a0;--text:#e6f0f2;--lime:#d3ff52;--cyan:#59e4d0;--red:#ff657a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#12232a 0,transparent 50%),var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;min-height:100vh}
+header{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 4vw}
+.logo{font-weight:700;letter-spacing:.1em;font-size:15px}.logo b{color:var(--lime)}.tag{font:11px 'DM Mono';letter-spacing:.13em;color:var(--muted)}
+main{max-width:1320px;margin:auto;padding:28px 24px 48px;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px}
+.topline{display:flex;align-items:end;justify-content:space-between;margin:0 0 14px}.eyebrow{font:11px 'DM Mono';color:var(--cyan);letter-spacing:.16em}.topline h1{font-size:28px;line-height:1;margin:7px 0 0;letter-spacing:-.04em}.status{font:11px 'DM Mono';color:var(--lime);border:1px solid #425228;padding:7px 10px}
+.gamebox{border:1px solid #2a3942;background:#0c1218;position:relative;overflow:hidden}.gamebox canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;cursor:crosshair}
+.hud{display:flex;gap:18px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);font:11px 'DM Mono';color:var(--muted)}.hud strong{color:var(--text);font-size:14px}.health{width:140px;height:5px;background:#29353c}.health i{height:100%;display:block;background:var(--lime);width:100%;transition:width .2s}
+.controls{margin-top:12px;color:var(--muted);font-size:12px;line-height:1.7}.key{font:10px 'DM Mono';border:1px solid #39454b;padding:2px 5px;color:#dbe7e9;border-radius:3px}
+.side{display:flex;flex-direction:column;gap:12px}.card{border:1px solid var(--line);background:#10171d;padding:16px}.card h2{font:11px 'DM Mono';letter-spacing:.14em;color:var(--cyan);margin:0 0 14px}
+.statrow{display:flex;justify-content:space-between;font:12px 'DM Mono';padding:8px 0;border-bottom:1px solid #1b272e;color:var(--muted)}.statrow b{color:var(--text);font-weight:500}.statrow:last-child{border:0}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;font-size:13px}.toggle small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.switch{width:36px;height:20px;border:1px solid #405058;background:#1a252b;border-radius:12px;position:relative;cursor:pointer;flex:none}.switch:after{content:'';position:absolute;width:12px;height:12px;background:#819098;border-radius:50%;left:3px;top:3px;transition:.15s}.switch.on{background:#394b1c;border-color:#779331}.switch.on:after{left:19px;background:var(--lime)}
+select,button{width:100%;padding:10px 12px;background:#0b1116;color:var(--text);border:1px solid #34444d;font:12px 'DM Mono';outline:none}button{cursor:pointer;background:var(--lime);color:#121809;border:0;font-weight:500;margin-top:12px}button:hover{filter:brightness(1.07)}.secondary{background:#172229;color:var(--text);border:1px solid #34444d}
+.note{font-size:11px;color:#84939a;line-height:1.55;margin:12px 0 0}.badge{font:9px 'DM Mono';padding:3px 5px;border:1px solid #425228;color:var(--lime);margin-left:5px}
+@media(max-width:850px){main{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.topline h1{font-size:23px}}@media(max-width:540px){main{padding:18px 12px}.side{grid-template-columns:1fr}.hud{gap:10px;flex-wrap:wrap}.topline h1{font-size:19px}}
+</style>
+</head>
+<body>
+<header><div class="logo"><b>NEON</b>//ARENA</div><div class="tag">SIMULADOR DE TREINO · BUILD 0.1</div></header>
+<main>
+<section>
+<div class="topline"><div><div class="eyebrow">01 / CAMPO DE TREINO</div><h1>Prove sua mira.</h1></div><div class="status">● ARENA ATIVA</div></div>
+<div class="gamebox"><canvas id="game" width="960" height="540"></canvas><div class="hud"><span>VIDA <strong id="hp">100</strong></span><div class="health"><i id="health"></i></div><span>ELIMS <strong id="score">00</strong></span><span>ONDA <strong id="wave">01</strong></span><span>PRECISÃO <strong id="accuracy">—</strong></span></div></div>
+<div class="controls"><span class="key">W A S D</span> mover &nbsp; <span class="key">MOUSE</span> mirar &nbsp; <span class="key">CLIQUE</span> atirar &nbsp; <span class="key">SHIFT</span> impulso &nbsp; <span class="key">R</span> reiniciar</div>
+</section>
+<aside class="side">
+<div class="card"><h2>▰ TELEMETRIA</h2><div class="statrow"><span>ALVOS ATIVOS</span><b id="targets">00</b></div><div class="statrow"><span>ESTADO</span><b id="state">PRONTO</b></div><div class="statrow"><span>RITMO</span><b id="pace">1.0×</b></div></div>
+<div class="card"><h2>▰ MÓDULOS DE TREINO</h2>
+<div class="toggle"><div>Assistência de mira<small>Ajuda contra alvos desta arena</small></div><div class="switch" data-mode="aim"></div></div>
+<div class="toggle"><div>Visão tática<small>Radar de bots e obstáculos</small></div><div class="switch on" data-mode="radar"></div></div>
+<div class="toggle"><div>Alvos de precisão<small>Pontos críticos rendem bônus</small></div><div class="switch on" data-mode="crit"></div></div>
+<div class="toggle"><div>Impulso de velocidade<small>Pressione Shift para ativar</small></div><div class="switch on" data-mode="boost"></div></div>
+</div>
+<div class="card"><h2>▰ PAINEL DA ARENA</h2><label class="note">TEXTURA DO CAMPO</label><select id="texture"><option value="grid">Grade neon</option><option value="sand">Deserto sintético</option><option value="void">Vazio escuro</option></select>
+<label class="note" style="display:block;margin-top:12px">DIFICULDADE</label><select id="difficulty"><option value="1">Recruta</option><option value="1.35">Competitivo</option><option value="1.8">Insano</option></select>
+<button id="start">INICIAR PARTIDA</button><button class="secondary" id="reset">REINICIAR CAMPO</button>
+<p class="note">Todos os módulos são opções locais deste protótipo e só afetam os bots da arena. Preferências ficam neste navegador.</p></div>
+</aside>
+</main>
+<script>
+(()=>{const c=document.querySelector('#game'),x=c.getContext('2d'),W=c.width,H=c.height;let keys={},mouse={x:W/2,y:H/2,down:false},player={x:W/2,y:H/2,hp:100},bots=[],shots=[],score=0,wave=1,active=false,frame=0,hits=0,fired=0,last=0;const modes={aim:false,radar:true,crit:true,boost:true};const blocks=[{x:180,y:110,w:130,h:38},{x:650,y:95,w:50,h:120},{x:335,y:380,w:140,h:40},{x:760,y:340,w:100,h:55},{x:435,y:180,w:42,h:125},{x:80,y:355,w:90,h:35}];
+function spawn(){const edge=Math.floor(Math.random()*4);let b={x:edge===0?20:edge===1?W-20:Math.random()*W,y:edge===2?20:edge===3?H-20:Math.random()*H,r:14,hp:2,spd:(.55+Math.random()*.35)*Number(document.querySelector('#difficulty').value),fire:Math.random()*100,phase:Math.random()*7};bots.push(b)}
+function reset(){player={x:W/2,y:H/2,hp:100};bots=[];shots=[];score=0;wave=1;hits=0;fired=0;active=false;for(let i=0;i<4;i++)spawn();document.querySelector('#state').textContent='PRONTO';document.querySelector('#start').textContent='INICIAR PARTIDA'}
+function pointBlock(px,py){return blocks.some(b=>px>b.x-15&&px<b.x+b.w+15&&py>b.y-15&&py<b.y+b.h+15)}
+function draw(){const tex=document.querySelector('#texture').value;x.fillStyle=tex==='sand'?'#191711':tex==='void'?'#080b10':'#0b1318';x.fillRect(0,0,W,H);if(tex==='grid'){x.strokeStyle='#14232a';x.lineWidth=1;for(let i=0;i<W;i+=40){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}for(let i=0;i<H;i+=40){x.beginPath();x.moveTo(0,i);x.lineTo(W,i);x.stroke()}}else if(tex==='sand'){for(let i=0;i<90;i++){x.fillStyle='#302b1e';x.fillRect((i*127)%W,(i*71)%H,2,2)}}
+blocks.forEach(b=>{x.fillStyle='#1a2930';x.fillRect(b.x,b.y,b.w,b.h);x.strokeStyle='#32444b';x.strokeRect(b.x+.5,b.y+.5,b.w-1,b.h-1);x.fillStyle='#22353b';x.fillRect(b.x+5,b.y+5,b.w-10,3)});
+if(modes.radar){x.fillStyle='rgba(5,12,15,.8)';x.fillRect(W-130,14,116,82);x.strokeStyle='#39504b';x.strokeRect(W-130,14,116,82);x.fillStyle='#d3ff52';x.fillRect(W-130+player.x/W*116-2,14+player.y/H*82-2,4,4);bots.forEach(b=>{x.fillStyle='#ff657a';x.fillRect(W-130+b.x/W*116-2,14+b.y/H*82-2,4,4)})}
+bots.forEach(b=>{x.save();x.translate(b.x,b.y);x.fillStyle='#ff657a';x.beginPath();x.arc(0,0,b.r,0,Math.PI*2);x.fill();x.fillStyle='#ffb2bd';x.beginPath();x.arc(0,-4,5,0,Math.PI*2);x.fill();x.fillStyle='#301d24';x.fillRect(-b.r,-b.r-8,b.r*2,3);x.fillStyle='#ff657a';x.fillRect(-b.r,-b.r-8,b.r*2*(b.hp/2),3);x.restore()});
+shots.forEach(s=>{x.fillStyle=s.enemy?'#ff657a':'#d3ff52';x.beginPath();x.arc(s.x,s.y,s.enemy?3:4,0,7);x.fill()});
+x.save();x.translate(player.x,player.y);x.rotate(Math.atan2(mouse.y-player.y,mouse.x-player.x));x.fillStyle='#d3ff52';x.beginPath();x.arc(0,0,13,0,7);x.fill();x.fillStyle='#a4c736';x.fillRect(3,-4,19,8);x.fillStyle='#122017';x.beginPath();x.arc(2,0,5,0,7);x.fill();x.restore();
+x.strokeStyle='rgba(211,255,82,.55)';x.beginPath();x.arc(mouse.x,mouse.y,10,0,7);x.moveTo(mouse.x-15,mouse.y);x.lineTo(mouse.x-5,mouse.y);x.moveTo(mouse.x+5,mouse.y);x.lineTo(mouse.x+15,mouse.y);x.moveTo(mouse.x,mouse.y-15);x.lineTo(mouse.x,mouse.y-5);x.moveTo(mouse.x,mouse.y+5);x.lineTo(mouse.x,mouse.y+15);x.stroke();
+if(!active){x.fillStyle='rgba(4,9,12,.55)';x.fillRect(0,0,W,H);x.textAlign='center';x.fillStyle='#d3ff52';x.font='500 12px DM Mono';x.fillText('CAMPO DE TREINO',W/2,H/2-13);x.fillStyle='#e6f0f2';x.font='600 24px Space Grotesk';x.fillText('Clique em iniciar para jogar',W/2,H/2+20)}}
+function tick(t){const dt=Math.min((t-last)/16.67||1,2);last=t;frame++;if(active){let dx=(keys.d?1:0)-(keys.a?1:0),dy=(keys.s?1:0)-(keys.w?1:0),len=Math.hypot(dx,dy)||1,boost=modes.boost&&keys.Shift?1.75:1;player.x=Math.max(14,Math.min(W-14,player.x+dx/len*3.1*boost*dt));player.y=Math.max(14,Math.min(H-14,player.y+dy/len*3.1*boost*dt));if(pointBlock(player.x,player.y)){player.x-=dx/len*3.1*boost*dt;player.y-=dy/len*3.1*boost*dt}
+bots.forEach((b,i)=>{const a=Math.atan2(player.y-b.y,player.x-b.x),dist=Math.hypot(player.x-b.x,player.y-b.y);if(dist>115){let nx=b.x+Math.cos(a)*b.spd*dt,ny=b.y+Math.sin(a)*b.spd*dt;if(!pointBlock(nx,ny)){b.x=nx;b.y=ny}}if(dist<270&&++b.fire>115+Math.random()*60){b.fire=0;shots.push({x:b.x,y:b.y,vx:Math.cos(a)*2.3,vy:Math.sin(a)*2.3,enemy:true})}});
+shots.forEach(s=>{s.x+=s.vx*dt;s.y+=s.vy*dt;if(s.enemy){if(Math.hypot(s.x-player.x,s.y-player.y)<13){player.hp-=7;s.dead=true}}else{for(let b of bots){if(Math.hypot(s.x-b.x,s.y-b.y)<b.r+4){b.hp-=s.crit?2:1;s.dead=true;if(b.hp<=0){score++;hits++;b.dead=true}}}}});shots=shots.filter(s=>!s.dead&&s.x>0&&s.x<W&&s.y>0&&s.y<H);bots=bots.filter(b=>!b.dead);if(bots.length<Math.min(4+Math.floor(score/5),10)&&Math.random()<.018)spawn();if(player.hp<=0){player.hp=0;active=false;document.querySelector('#state').textContent='FIM DE JOGO';document.querySelector('#start').textContent='TENTAR DE NOVO'}if(score&&score%8===0)wave=Math.floor(score/8)+1;
+}document.querySelector('#hp').textContent=Math.ceil(player.hp);document.querySelector('#health').style.width=player.hp+'%';document.querySelector('#score').textContent=String(score).padStart(2,'0');document.querySelector('#wave').textContent=String(wave).padStart(2,'0');document.querySelector('#targets').textContent=String(bots.length).padStart(2,'0');document.querySelector('#accuracy').textContent=fired?Math.round(hits/fired*100)+'%':'—';document.querySelector('#pace').textContent=modes.boost&&keys.Shift?'1.75×':'1.0×';draw();requestAnimationFrame(tick)}
+function shoot(){if(!active||Date.now()-frame<0)return;let tx=mouse.x,ty=mouse.y,crit=false;if(modes.aim&&bots.length){let b=bots.reduce((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)<Math.hypot(b.x-player.x,b.y-player.y)?a:b);if(Math.hypot(b.x-player.x,b.y-player.y)<290){tx=b.x;ty=b.y}}if(modes.crit&&bots.length){let b=bots.find(b=>Math.hypot(tx-b.x,ty-(b.y-4))<13);if(b){tx=b.x;ty=b.y-4;crit=true}}let a=Math.atan2(ty-player.y,tx-player.x);shots.push({x:player.x+Math.cos(a)*20,y:player.y+Math.sin(a)*20,vx:Math.cos(a)*9,vy:Math.sin(a)*9,crit});fired++}
+c.addEventListener('mousemove',e=>{let r=c.getBoundingClientRect();mouse.x=(e.clientX-r.left)/r.width*W;mouse.y=(e.clientY-r.top)/r.height*H});c.addEventListener('mousedown',()=>{mouse.down=true;shoot()});window.addEventListener('mouseup',()=>mouse.down=false);window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()==='shift'?'Shift':e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='r')reset()});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()==='shift'?'Shift':e.key.toLowerCase()]=false);
+document.querySelectorAll('.switch').forEach(el=>el.onclick=()=>{let k=el.dataset.mode;modes[k]=!modes[k];el.classList.toggle('on',modes[k]);localStorage.setItem('na-'+k,modes[k])});Object.keys(modes).forEach(k=>{let v=localStorage.getItem('na-'+k);if(v!==null){modes[k]=v==='true';document.querySelector('[data-mode="'+k+'"]').classList.toggle('on',modes[k])}});
+document.querySelector('#start').onclick=()=>{if(player.hp<=0)reset();active=true;document.querySelector('#state').textContent='EM COMBATE';document.querySelector('#start').textContent='PARTIDA EM ANDAMENTO'};document.querySelector('#reset').onclick=reset;
+requestAnimationFrame(tick)})();
+</script>
+</body></html>
+
